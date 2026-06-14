@@ -1,0 +1,84 @@
+{
+  description = "forge v2.13.11 + SuperGrok/xAI OAuth (PR #3438, 3-file subset) — standalone build for validation";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
+
+  outputs = { self, nixpkgs }:
+    let
+      systems = [ "x86_64-darwin" "aarch64-darwin" "x86_64-linux" "aarch64-linux" ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+    in
+    {
+      packages = forAllSystems (system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+          lib = pkgs.lib;
+
+          src = pkgs.fetchFromGitHub {
+            owner = "tailcallhq";
+            repo = "forgecode";
+            rev = "v2.13.11";
+            hash = "sha256-fCVgErQwBClKoHdfDJy/PI6x0L/R6TuaUpsWTMbaUMk=";
+          };
+
+          forge = pkgs.rustPlatform.buildRustPackage {
+            pname = "forge";
+            version = "2.13.11";
+            inherit src;
+
+            patches = [ ./forge-supergrok.patch ];
+
+            cargoLock = {
+              lockFile = "${src}/Cargo.lock";
+              allowBuiltinFetchGit = true;
+            };
+
+            cargoBuildFlags = [ "-p" "forge_main" "--bin" "forge" ];
+            cargoInstallFlags = [ "-p" "forge_main" "--bin" "forge" ];
+
+            nativeBuildInputs = [
+              pkgs.cmake
+              pkgs.nasm
+              pkgs.perl
+              pkgs.pkg-config
+              pkgs.protobuf
+            ];
+
+            buildInputs =
+              [ pkgs.sqlite ]
+              ++ lib.optionals pkgs.stdenv.isLinux [
+                pkgs.libxkbcommon
+                pkgs.libx11
+                pkgs.libxext
+                pkgs.libxfixes
+                pkgs.libxcb
+                pkgs.wayland
+              ]
+              ++ lib.optionals pkgs.stdenv.isDarwin [
+                pkgs.libiconv
+                pkgs.apple-sdk
+              ];
+
+            PROTOC = "${pkgs.protobuf}/bin/protoc";
+            PROTOC_INCLUDE = "${pkgs.protobuf}/include";
+            APP_VERSION = "2.13.11";
+
+            doCheck = false;
+
+            meta = {
+              description = "forge with xAI/SuperGrok OAuth (PR #3438)";
+              homepage = "https://forgecode.dev";
+              license = lib.licenses.asl20;
+              mainProgram = "forge";
+              platforms = lib.platforms.unix;
+            };
+          };
+        in
+        {
+          default = forge;
+          forge = forge;
+        });
+    };
+}
