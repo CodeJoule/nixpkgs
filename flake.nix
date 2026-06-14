@@ -1,5 +1,5 @@
 {
-  description = "forge v2.13.11 + SuperGrok/xAI OAuth (PR #3438, 3-file subset) — standalone build for validation";
+  description = "SuperGrok / Composer patches — forge (OAuth + grok_build) and Hermes (cli-chat-proxy models)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -28,7 +28,7 @@
             version = "2.13.11";
             inherit src;
 
-            patches = [ ./forge-supergrok.patch ];
+            patches = [ ./patches/forge-supergrok.patch ];
 
             cargoLock = {
               lockFile = "${src}/Cargo.lock";
@@ -68,7 +68,7 @@
             doCheck = false;
 
             meta = {
-              description = "forge with xAI/SuperGrok OAuth (PR #3438)";
+              description = "forge with xAI/SuperGrok OAuth and grok_build (cli-chat-proxy Composer models)";
               homepage = "https://forgecode.dev";
               license = lib.licenses.asl20;
               mainProgram = "forge";
@@ -80,5 +80,10 @@
           default = forge;
           forge = forge;
         });
+
+      # Convenience overlay for nix-darwin / NixOS consumers.
+      overlays.default = final: prev: {
+        forge-supergrok = self.packages.${prev.system}.forge;
+      };
     };
 }
