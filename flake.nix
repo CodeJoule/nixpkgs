@@ -19,13 +19,13 @@
           src = pkgs.fetchFromGitHub {
             owner = "tailcallhq";
             repo = "forgecode";
-            rev = "v2.13.11";
-            hash = "sha256-fCVgErQwBClKoHdfDJy/PI6x0L/R6TuaUpsWTMbaUMk=";
+            rev = "v2.13.12";
+            hash = "sha256-OAIqn0jTdQ3/qWN4vv+yymmgcQHIbMuCjOxxh7NmP04=";
           };
 
           forge = pkgs.rustPlatform.buildRustPackage {
             pname = "forge";
-            version = "2.13.11";
+            version = "2.13.12";
             inherit src;
 
             patches = [ ./patches/forge-supergrok.patch ];
@@ -63,12 +63,12 @@
 
             PROTOC = "${pkgs.protobuf}/bin/protoc";
             PROTOC_INCLUDE = "${pkgs.protobuf}/include";
-            APP_VERSION = "2.13.11";
+            APP_VERSION = "2.13.12";
 
             doCheck = false;
 
             meta = {
-              description = "forge with xAI/SuperGrok OAuth and grok_build (cli-chat-proxy Composer models)";
+              description = "forge v2.13.12 with xAI/SuperGrok OAuth and grok_build (cli-chat-proxy Composer models)";
               homepage = "https://forgecode.dev";
               license = lib.licenses.asl20;
               mainProgram = "forge";
