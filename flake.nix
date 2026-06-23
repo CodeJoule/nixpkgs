@@ -1,5 +1,5 @@
 {
-  description = "SuperGrok / Composer patches — forge (OAuth + grok_build) and Hermes (cli-chat-proxy models)";
+  description = "SuperGrok / Composer patches — forge (OAuth + grok_build) and Hermes (cli-chat-proxy models); cocoa-way Wayland compositor for macOS";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -16,7 +16,7 @@
           pkgs = import nixpkgs { inherit system; };
           lib = pkgs.lib;
 
-          src = pkgs.fetchFromGitHub {
+          forgeSrc = pkgs.fetchFromGitHub {
             owner = "tailcallhq";
             repo = "forgecode";
             rev = "v2.13.12";
@@ -26,12 +26,12 @@
           forge = pkgs.rustPlatform.buildRustPackage {
             pname = "forge";
             version = "2.13.12";
-            inherit src;
+            src = forgeSrc;
 
             patches = [ ./patches/forge-supergrok.patch ];
 
             cargoLock = {
-              lockFile = "${src}/Cargo.lock";
+              lockFile = "${forgeSrc}/Cargo.lock";
               allowBuiltinFetchGit = true;
             };
 
@@ -75,15 +75,49 @@
               platforms = lib.platforms.unix;
             };
           };
+
         in
         {
           default = forge;
           forge = forge;
+        }
+        // lib.optionalAttrs pkgs.stdenv.isDarwin {
+          # Native macOS Wayland compositor — Rust + Smithay, Metal rendering.
+          cocoa-way = pkgs.rustPlatform.buildRustPackage {
+            pname = "cocoa-way";
+            version = "1.0.0";
+
+            src = pkgs.fetchFromGitHub {
+              owner = "J-x-Z";
+              repo = "cocoa-way";
+              rev = "v1.0.0";
+              hash = "sha256-z2HNfq5AmLGvwciLUCSVkCKhI6goZ6oLuF5qxydNX9Q=";
+            };
+
+            cargoHash = "sha256-llveKDuGKSoQyAoIlHfVh/z0FD1zvwdLLifa057xydk=";
+
+            nativeBuildInputs = [ pkgs.pkg-config ];
+
+            buildInputs = [ pkgs.libxkbcommon pkgs.pixman ];
+
+            doCheck = false;
+
+            meta = {
+              description = "Native macOS Wayland compositor — run Linux Wayland apps on macOS via Metal";
+              homepage = "https://github.com/J-x-Z/cocoa-way";
+              license = lib.licenses.gpl3Only;
+              mainProgram = "cocoa-way";
+              platforms = lib.platforms.darwin;
+            };
+          };
+
         });
 
       # Convenience overlay for nix-darwin / NixOS consumers.
       overlays.default = final: prev: {
         forge-supergrok = self.packages.${prev.system}.forge;
+      } // nixpkgs.lib.optionalAttrs prev.stdenv.isDarwin {
+        inherit (self.packages.${prev.system}) cocoa-way;
       };
     };
 }
