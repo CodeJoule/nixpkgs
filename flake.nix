@@ -1,5 +1,5 @@
 {
-  description = "Personal packages — amphetamine-enhancer, moshi-hook, moshi-go, azahar";
+  description = "Personal packages — amphetamine-enhancer, moshi-hook, moshi-go";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -27,7 +27,6 @@
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           amphetamine-enhancer = pkgs.callPackage ./packages/amphetamine-enhancer.nix { };
-          azahar = pkgs.callPackage ./packages/azahar { };
         }
         // lib.optionalAttrs (system == "aarch64-darwin") {
           moshi-go = pkgs.callPackage ./packages/moshi-go.nix { };
