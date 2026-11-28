@@ -1,5 +1,5 @@
 {
-  description = "Personal packages — amphetamine-enhancer, moshi-hook, moshi-go";
+  description = "Personal packages — amphetamine-enhancer, moshi-hook, moshi-go, opencode-rune";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -30,6 +30,7 @@
         }
         // lib.optionalAttrs (system == "aarch64-darwin") {
           moshi-go = pkgs.callPackage ./packages/moshi-go.nix { };
+          opencode-rune = pkgs.callPackage ./packages/opencode-rune.nix { };
         }
         );
     };
