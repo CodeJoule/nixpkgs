@@ -21,9 +21,11 @@
         let
           pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
           moshi-hook = pkgs.callPackage ./packages/moshi-hook.nix { };
+          command-code = pkgs.callPackage ./packages/command-code.nix { };
         in
         {
           inherit moshi-hook;
+          inherit command-code;
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           amphetamine-enhancer = pkgs.callPackage ./packages/amphetamine-enhancer.nix { };
