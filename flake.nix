@@ -21,12 +21,10 @@
         let
           pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
           moshi-hook = pkgs.callPackage ./packages/moshi-hook.nix { };
-          command-code = pkgs.callPackage ./packages/command-code.nix { };
           brush-splat = pkgs.callPackage ./packages/brush-splat.nix { };
         in
         {
           inherit moshi-hook;
-          inherit command-code;
           inherit (pkgs) colmap openmvs;
           # Nix fetches the source; building and signing for an iPhone uses Xcode.
           swiftui-lidar-source = pkgs.fetchFromGitHub {
