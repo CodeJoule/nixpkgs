@@ -41,6 +41,7 @@
           amphetamine-enhancer = pkgs.callPackage ./packages/amphetamine-enhancer.nix { };
         }
         // lib.optionalAttrs (system == "aarch64-darwin") {
+          baku = pkgs.callPackage ./packages/baku.nix { };
           moshi-go = pkgs.callPackage ./packages/moshi-go.nix { };
           opencode-rune = pkgs.callPackage ./packages/opencode-rune.nix { };
         }
